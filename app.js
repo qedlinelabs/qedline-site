@@ -303,14 +303,20 @@
       const t0 = performance.now() + delay;
       const set = (s, v) => { s.strip.style.transform = "translateY(-" + (v * 1.2).toFixed(3) + "em)"; };
       strips.forEach((s) => set(s, 0));
-      function frame(now) {
+      let finished = false;
+      // Safety net: always land on the real value, even if frames are throttled
+      setTimeout(() => { if (!finished) { finished = true; strips.forEach((s) => set(s, s.target)); } }, delay + 1100 + strips.length * 70 + 400);
+      function frame() {
+        if (finished) return;
+        const now = performance.now();
         let done = true;
         strips.forEach((s, i) => {
           const t = clamp((now - t0 - i * 70) / 1100, 0, 1);
           if (t < 1) done = false;
           set(s, s.target * easeOut(t));
         });
-        if (!done) requestAnimationFrame(frame);
+        if (done) finished = true;
+        else requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
     }, { threshold: 0.4 });
