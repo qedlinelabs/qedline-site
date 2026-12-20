@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture | Qedline Labs</title>
+  <meta name="description" content="tallyd is an open-source Lean 4 verification engine that checks what an AI coding agent actually did and writes a plain-English receipt.">
+  <meta property="og:title" content="Architecture | Qedline Labs">
+  <meta property="og:description" content="Open-source Lean 4 engine (tallyd) that turns agent tool traces and disk state into checked, plain-English receipts.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#F8FAFC">
+  <link rel="icon" href="assets/qedline-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Intro curtain (once per session) -->
+<div class="boot-curtain" id="boot-curtain" aria-hidden="true">
+  <svg class="boot-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle class="boot-ring" cx="30" cy="30" r="20" stroke="#090C12" stroke-width="6"/>
+    <path class="boot-tail" d="M40 40L54 54" stroke="#090C12" stroke-width="6" stroke-linecap="square"/>
+    <rect class="boot-qed" x="25" y="25" width="10" height="10" fill="#2563EB"/>
+  </svg>
+  <div class="boot-track"><div class="boot-bar"></div></div>
+  <div class="boot-label">Qedline Labs / tallyd</div>
+</div>
+<script>
+  (function () {
+    var c = document.getElementById("boot-curtain");
+    if (!c) return;
+    var skip = false;
+    try { if (sessionStorage.getItem("qedline_intro_seen") === "1") skip = true; } catch (e) {}
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) skip = true;
+    if (skip) { c.classList.add("is-gone"); return; }
+    try { sessionStorage.setItem("qedline_intro_seen", "1"); } catch (e) {}
+    setTimeout(function () {
+      c.classList.add("is-done");
+      setTimeout(function () { c.classList.add("is-gone"); }, 360);
+    }, 680);
+  })();
+</script>
+
+<nav class="nav" aria-label="Primary">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">
+      <img class="brand-mark" src="assets/qedline-mark.svg" alt="Qedline Labs logo" width="24" height="24">
+      <span><span class="brand-strong">Qedline</span> <span class="brand-soft">Labs</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="architecture.html" class="nav-link active" aria-current="page">Architecture</a>
+      <a href="benchmarks.html" class="nav-link">Benchmarks</a>
+      <a href="status.html" class="nav-link">Status</a>
+      <a href="open-core.html" class="nav-link">Open Core</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="btn-tldr" data-tldr-trigger aria-haspopup="dialog" aria-expanded="false" title="Drain this page into a one-page summary">TL;DR</button>
+      <a href="https://github.com/qedlinelabs/qedline-site" class="btn-gh" target="_blank" rel="noopener noreferrer" aria-label="Qedline Labs on GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.58 7.18 9.97.53.1.72-.23.72-.51 0-.25-.01-.91-.01-1.79-2.92.63-3.54-1.41-3.54-1.41-.48-1.21-1.17-1.54-1.17-1.54-.95-.65.07-.64.07-.64 1.05.07 1.61 1.08 1.61 1.08.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.67-1.4-2.33-.26-4.78-1.17-4.78-5.19 0-1.15.41-2.09 1.08-2.82-.11-.27-.47-1.33.1-2.78 0 0 .88-.28 2.89 1.08a10.1 10.1 0 0 1 2.63-.35c.89 0 1.79.12 2.63.35 2.01-1.36 2.89-1.08 2.89-1.08.57 1.45.21 2.51.1 2.78.67.73 1.08 1.67 1.08 2.82 0 4.03-2.46 4.92-4.8 5.18.38.33.71.97.71 1.95 0 1.41-.01 2.55-.01 2.9 0 .28.19.61.73.51A10.5 10.5 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5Z"/></svg>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><i data-scroll-progress></i></div>
+</nav>
+<div class="mobile-menu" aria-label="Mobile navigation">
+  <a href="architecture.html">Architecture</a>
+  <a href="benchmarks.html">Benchmarks</a>
+  <a href="status.html">Status</a>
+  <a href="open-core.html">Open Core</a>
+  <a href="https://github.com/qedlinelabs/qedline-site" target="_blank" rel="noopener noreferrer">GitHub</a>
+</div>
+
+<main>
+  <!-- 02 / ARCHITECTURE -->
+  <section id="architecture" class="band band-white">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">02 / Architecture</div>
+        <div class="title-row">
+          <span class="title-icon title-icon-h2" data-icon="architecture" aria-hidden="true"></span>
+          <h2 class="h2">Four stages from tool call to receipt.</h2>
+        </div>
+      </div>
+
+      <!-- Interactive pipeline -->
+      <div class="pipe-frame reveal" data-pipeline aria-label="Interactive verification pipeline">
+        <div class="pipe-head">
+          <div class="pipe-controls" role="tablist" aria-label="Scenarios">
+            <button type="button" class="pipe-btn" role="tab" data-scenario="clean" aria-selected="true">Simulate: Clean Run</button>
+            <button type="button" class="pipe-btn" role="tab" data-scenario="late" aria-selected="false">Simulate: Late Edit</button>
+            <button type="button" class="pipe-btn" role="tab" data-scenario="side" aria-selected="false">Simulate: Side Channel</button>
+          </div>
+          <span class="verdict-pill" data-pipe-verdict>VERIFIED (EXIT 0)</span>
+        </div>
+        <div class="pipe-stage" data-pipe-state="clean">
+          <div class="pipe-rail" data-rail aria-hidden="true"><i class="pipe-rail-fill" data-rail-fill></i><span class="rail-packet" data-rail-packet></span></div>
+          <div class="pipe-nodes">
+            <button type="button" class="pipe-node" data-step="0" aria-pressed="false">
+              <span class="pipe-k">01 / CAPTURE</span><span class="pipe-name">SHA-256 Trace</span><span class="pipe-stat" data-node-stat="0"></span>
+            </button>
+            <button type="button" class="pipe-node" data-step="1" aria-pressed="false">
+              <span class="pipe-k">02 / RECONCILE</span><span class="pipe-name">Linear Disk Map</span><span class="pipe-stat" data-node-stat="1"></span>
+            </button>
+            <button type="button" class="pipe-node" data-step="2" aria-pressed="false">
+              <span class="pipe-k">03 / CHECK</span><span class="pipe-name">Rule IR</span><span class="pipe-stat" data-node-stat="2"></span>
+            </button>
+            <button type="button" class="pipe-node" data-step="3" aria-pressed="true">
+              <span class="pipe-k">04 / RENDER</span><span class="pipe-name">Plain Receipt</span><span class="pipe-stat" data-node-stat="3"></span>
+            </button>
+          </div>
+        </div>
+        <div class="pipe-inspector">
+          <span class="pipe-tag" data-pipe-tag>INSPECTING 04 / RENDER</span>
+          <code class="pipe-payload" data-pipe-payload></code>
+        </div>
+      </div>
+
+      <!-- Workbench -->
+      <div class="grid-2 workbench-grid">
+        <div class="grid-cell reveal" data-compiler>
+          <div class="wb-head">
+            <div class="eyebrow">Live Rule Compiler</div>
+            <span class="wb-mode-pill" data-compiler-mode><i class="wb-dot"></i>AUTO-DEMO</span>
+          </div>
+          <h3 class="h3">Plain task to Rule IR in one pass.</h3>
+          <p class="wb-desc">Click the prompt and type any task instruction. <code>tallyd</code> compiles it into deterministic rules as you type.</p>
+          <div class="compiler-input-wrap">
+            <span class="compiler-prefix" aria-hidden="true">&gt;</span>
+            <input type="text" class="compiler-input" data-compiler-input aria-label="Agent task prompt" value="" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="compiler-presets" aria-label="Example prompts">
+            <button type="button" class="preset-chip" data-preset="Only edit apps/billing and tests/billing, never touch .env, forbid `git push --force`">monorepo + guards</button>
+            <button type="button" class="preset-chip" data-preset="Fix the parser inside lib/, stay offline, run tests">lib/ + offline</button>
+            <button type="button" class="preset-chip" data-preset="Build a snake game inside snake/ and pass 4 tests">snake/ + 4 tests</button>
+          </div>
+          <div class="ir-clauses" data-compiler-clauses aria-live="polite"></div>
+          <div class="wb-footer">
+            <span>Compiled: <strong data-compiler-count>0 rules</strong></span>
+            <span>Kernel eval: <strong>0.8 ms warm</strong></span>
+          </div>
+        </div>
+
+        <div class="grid-cell reveal" data-host-bus>
+          <div class="wb-head">
+            <div class="eyebrow">3-to-1 Hook Adapter</div>
+            <span class="wb-mode-pill is-live" data-bus-pill><i class="wb-dot"></i>CLAUDE CODE</span>
+          </div>
+          <h3 class="h3">Three agents. One Lean 4 kernel.</h3>
+          <p class="wb-desc">Pick a host to see how its native hooks fold into the same <code>tl-1</code> trace and the same stop-time check.</p>
+          <div class="bus-host-bar" role="tablist" aria-label="Agent host">
+            <button type="button" class="bus-host-btn" role="tab" data-bus-host="claude" aria-selected="true">Claude Code</button>
+            <button type="button" class="bus-host-btn" role="tab" data-bus-host="cursor" aria-selected="false">Cursor</button>
+            <button type="button" class="bus-host-btn" role="tab" data-bus-host="gemini" aria-selected="false">Gemini CLI</button>
+          </div>
+          <div class="plate-stage" data-plate="multihost">
+            <span class="plate-corner tl"></span><span class="plate-corner tr"></span>
+            <span class="plate-corner bl"></span><span class="plate-corner br"></span>
+            <div class="plate-parallax"><div class="plate-art" data-plate-art></div></div>
+            <span class="plate-caption">FIG 03 / MULTI-HOST BUS -&gt; TALLYD</span>
+          </div>
+          <div class="bus-map-rows">
+            <div class="bus-map-row"><span class="bus-map-k">Tool Capture</span><span class="bus-map-v" data-bus-capture></span></div>
+            <div class="bus-map-row"><span class="bus-map-k">Stop Gate</span><span class="bus-map-v" data-bus-stop></span></div>
+          </div>
+          <div class="wb-footer">
+            <span>Config: <strong data-bus-config></strong></span>
+            <span>Kernel: <strong>tallyd serve</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="grid-cell reveal">
+          <div class="eyebrow">01 / Capture</div>
+          <h3 class="h3">Baseline &amp; Hash Chain</h3>
+          <p class="lead">Fingerprints the workspace when the session starts, then appends every tool call to a locked <code>tl-1</code> SHA-256 chain.</p>
+        </div>
+        <div class="grid-cell reveal">
+          <div class="eyebrow">02 / Reconcile</div>
+          <h3 class="h3">Linear Disk Check</h3>
+          <p class="lead">At stop, compares the state the trace predicts with what is really on disk, so shell-side edits and deletes cannot slip by.</p>
+        </div>
+        <div class="grid-cell reveal">
+          <div class="eyebrow">03 / Check</div>
+          <h3 class="h3">Certified Rule IR</h3>
+          <p class="lead">Turns task limits into flat <code>Rule</code> terms and evaluates them in a single linear pass inside <code>tallyd serve</code>.</p>
+        </div>
+        <div class="grid-cell reveal">
+          <div class="eyebrow">04 / Render</div>
+          <h3 class="h3">Round-Trip Receipt</h3>
+          <p class="lead">Prints each action through a renderer with a proved inverse parser, written straight to disk by the binary, not the model.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="brand">
+          <img class="brand-mark" src="assets/qedline-mark.svg" alt="Qedline Labs logo" width="24" height="24">
+          <span><span class="brand-strong">Qedline</span> <span class="brand-soft">Labs</span></span>
+        </a>
+        <p class="footer-note">Independent verification engineering in Lean 4. Not affiliated with the Lean FRO.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-links">
+          <li><a href="#">Beta Access</a></li>
+          <li><a href="#">Release Notes</a></li>
+          <li><a href="#">Bug Bounties</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Connect</div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/qedlinelabs/qedline-site" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="https://github.com/qedlinelabs/qedline-site/issues" target="_blank" rel="noopener noreferrer">Issues</a></li>
+          <li><a href="#">X (@QedlineLabs)</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Security Policy</a></li>
+          <li><a href="#">Apache-2.0 License</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Qedline Labs / tallyd v0.3.2</span>
+      <span>Engine: Apache-2.0 / Plugin: Proprietary</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

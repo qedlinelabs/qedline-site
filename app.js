@@ -202,7 +202,7 @@
   }
 
   const navLinks = $$(".nav-link");
-  const spyTargets = navLinks.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+  const spyTargets = navLinks.filter((a) => (a.getAttribute("href") || "").charAt(0) === "#" && a.getAttribute("href").length > 1).map((a) => $(a.getAttribute("href"))).filter(Boolean);
   if ("IntersectionObserver" in window && spyTargets.length) {
     const spy = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
