@@ -293,7 +293,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 /* Odometer digits */
 .odo { display: inline-flex; overflow: hidden; vertical-align: bottom; height: 1.2em; line-height: 1.2em; }
 .odo-col { display: inline-block; height: 1.2em; overflow: hidden; }
-.odo-strip { display: flex; flex-direction: column; transition: transform 1100ms var(--ease-out); }
+.odo-strip { display: flex; flex-direction: column; }
 .odo-strip span, .odo-static { display: block; height: 1.2em; line-height: 1.2em; }
 
 /* ==========================================================================

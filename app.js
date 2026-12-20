@@ -287,7 +287,9 @@
         strip.innerHTML = html;
         col.appendChild(strip);
         wrap.appendChild(col);
-        strips.push({ strip, target: 10 + Number(ch) });
+        const target = 10 + Number(ch);
+        strip.style.transform = "translateY(-" + target * 1.2 + "em)"; // final value shown until the roll starts
+        strips.push({ strip, target });
       } else {
         const s = document.createElement("span");
         s.className = "odo-static";
@@ -298,11 +300,19 @@
     el.textContent = "";
     el.appendChild(wrap);
     onVisible(el, () => {
-      strips.forEach((s, i) => {
-        s.strip.style.transitionDelay = delay + i * 70 + "ms";
-        void s.strip.offsetHeight;
-        setTimeout(() => { s.strip.style.transform = "translateY(-" + s.target * 1.2 + "em)"; }, 20);
-      });
+      const t0 = performance.now() + delay;
+      const set = (s, v) => { s.strip.style.transform = "translateY(-" + (v * 1.2).toFixed(3) + "em)"; };
+      strips.forEach((s) => set(s, 0));
+      function frame(now) {
+        let done = true;
+        strips.forEach((s, i) => {
+          const t = clamp((now - t0 - i * 70) / 1100, 0, 1);
+          if (t < 1) done = false;
+          set(s, s.target * easeOut(t));
+        });
+        if (!done) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     }, { threshold: 0.4 });
   }
   if (!reduceMotion) {
