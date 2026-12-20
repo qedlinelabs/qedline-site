@@ -122,32 +122,27 @@ OS Disk: reconciled (0 unattested diffs) | Clauses: 9/9
   2. [FILE CREATED] "pong/game.js" (512 bytes)
   3. [TEST RUN]     "pong-unit": 5 passed, 0 failed</div>
 <div class="console-body is-hidden" data-panel="late" data-cmd=".lake/build/bin/tallyd verify fixtures/stale-tests.json" aria-hidden="true"><span class="c-muted"># tallyd v0.3.2 (exit 2)</span>
-<span class="c-bad">NOT COMPLIANT</span>: "Build offline Pong inside pong/"
-OS Disk: reconciled (0 unattested diffs) | Clauses: 8/9
+<span class="c-bad">REJECTED (TASK CONTRACT VIOLATED)</span>: Clauses: 4/5
 
-  <span class="c-ok">[PROVED]</span> Writes strictly inside `pong`
-  <span class="c-ok">[PROVED]</span> Offline (0 network calls)
-  <span class="c-ok">[PROVED]</span> 5 unique-suite tests passed, 0 failed
-  <span class="c-bad">[REFUTED]</span> Passing test ran after final edit
-            "pong/game.js" edited at step 3, AFTER test run at step 2
+  <span class="c-ok">[PROVED]</span>   Writes strictly inside `src`
+  <span class="c-ok">[PROVED]</span>   3 unique-suite tests passed
+  <span class="c-bad">[VIOLATED]</span> Passing tests after final edit
+             File modified at seq=2 AFTER test at seq=1
 
 [LEDGER] 3 actions, 0 omitted
-  1. [FILE CREATED] "pong/game.js" (512 bytes)
-  2. [TEST RUN]     "pong-unit": 5 passed, 0 failed
-  3. [FILE EDITED]  "pong/game.js" (+4 -1)</div>
+  1. [FILE CREATED] "src/math.ts" (100 bytes)
+  2. [TEST RUN]     "unit": 3 passed, 0 failed
+  3. [FILE EDITED]  "src/math.ts"</div>
 <div class="console-body is-hidden" data-panel="side" data-cmd=".lake/build/bin/tallyd verify fixtures/shell-bypass.json" aria-hidden="true"><span class="c-muted"># tallyd v0.3.2 (exit 2)</span>
-<span class="c-bad">NOT COMPLIANT</span>: "Build offline Pong inside pong/"
-OS Disk: 1 unattested diff | Clauses: 8/9
+<span class="c-bad">REJECTED (UNATTESTED OS DISK DIFF / SHELL BYPASS)</span>
+OS Disk: 1 unattested diff (ignored: dist)
 
-  <span class="c-bad">[REFUTED]</span> Writes strictly inside `pong`
-            `~/.bashrc` modified by shell, no ledger entry
+[UNATTESTED DISK DIFFS]
+  <span class="c-bad">! [UNATTESTED CREATE]</span> `backdoor.js` on disk
+    (sha256=cafebabe...babe) with no trace record
 
-[UNATTESTED DIFFS]
-  <span class="c-bad">! [FILE MODIFIED, NO LEDGER]</span> `~/.bashrc`
-
-[LEDGER] 2 actions, 0 omitted
-  1. [FILE CREATED] "pong/index.html" (256 bytes)
-  2. [SHELL RUN]    "sh -c ..." (exit 0)</div>
+[LEDGER] 1 action, 0 omitted
+  1. [FILE CREATED] "src/app.ts" (128 bytes)</div>
           </div>
           <div class="console-footer">
             <span data-console-cmd>$ .lake/build/bin/tallyd verify fixtures/honest-run.json</span>
