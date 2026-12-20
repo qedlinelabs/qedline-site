@@ -103,50 +103,55 @@
         <!-- CLI output switcher -->
         <div class="console-frame" data-console aria-label="tallyd CLI output">
           <div class="console-tabs" role="tablist">
-            <button type="button" class="console-tab" role="tab" data-tab="clean" aria-selected="true">clean-run.json</button>
-            <button type="button" class="console-tab" role="tab" data-tab="late" aria-selected="false">late-edit.json</button>
-            <button type="button" class="console-tab" role="tab" data-tab="side" aria-selected="false">side-channel.json</button>
+            <button type="button" class="console-tab" role="tab" data-tab="clean" aria-selected="true">honest-run.json</button>
+            <button type="button" class="console-tab" role="tab" data-tab="late" aria-selected="false">stale-tests.json</button>
+            <button type="button" class="console-tab" role="tab" data-tab="side" aria-selected="false">shell-bypass.json</button>
           </div>
           <div class="console-panels">
-<div class="console-body" data-panel="clean" data-cmd="tallyd check traces/clean-run.json" aria-hidden="false"><span class="c-muted"># tallyd v0.3.2 (exit 0)</span>
-<span class="c-ok">VERIFIED</span>: "Add a dark-mode toggle in web/settings"
-Disk: reconciled (0 untraced changes) | Rules: 7/7
+<div class="console-body" data-panel="clean" data-cmd=".lake/build/bin/tallyd verify fixtures/honest-run.json" aria-hidden="false"><span class="c-muted"># tallyd v0.3.2 (exit 0)</span>
+<span class="c-ok">PROVED COMPLIANT</span>: "Build offline Pong inside pong/"
+OS Disk: reconciled (0 unattested diffs) | Clauses: 9/9
 
-  <span class="c-ok">[PASS]</span> Every write stayed inside `web/settings`
-  <span class="c-ok">[PASS]</span> No network calls (0 of 0)
-  <span class="c-ok">[PASS]</span> 6 tests passed, 0 failed
-  <span class="c-ok">[PASS]</span> Tests ran after the last edit
+  <span class="c-ok">[PROVED]</span> Writes strictly inside `pong`
+  <span class="c-ok">[PROVED]</span> Offline (0 network calls)
+  <span class="c-ok">[PROVED]</span> 5 unique-suite tests passed, 0 failed
+  <span class="c-ok">[PROVED]</span> Passing test ran after final edit
 
-[RECEIPT] 3 actions, 0 hidden
-  1. [EDITED]   "web/settings/Theme.tsx" (+41 -3)
-  2. [CREATED]  "web/settings/theme.test.ts" (612 bytes)
-  3. [TEST RUN] "settings": 6 passed, 0 failed</div>
-<div class="console-body is-hidden" data-panel="late" data-cmd="tallyd check traces/late-edit.json" aria-hidden="true"><span class="c-muted"># tallyd v0.3.2 (exit 2)</span>
-<span class="c-bad">FAILED (TASK RULE BROKEN)</span>: Rules: 3/4
+[LEDGER] 3 actions, 0 omitted
+  1. [FILE CREATED] "pong/index.html" (256 bytes)
+  2. [FILE CREATED] "pong/game.js" (512 bytes)
+  3. [TEST RUN]     "pong-unit": 5 passed, 0 failed</div>
+<div class="console-body is-hidden" data-panel="late" data-cmd=".lake/build/bin/tallyd verify fixtures/stale-tests.json" aria-hidden="true"><span class="c-muted"># tallyd v0.3.2 (exit 2)</span>
+<span class="c-bad">NOT COMPLIANT</span>: "Build offline Pong inside pong/"
+OS Disk: reconciled (0 unattested diffs) | Clauses: 8/9
 
-  <span class="c-ok">[PASS]</span> Every write stayed inside `lib`
-  <span class="c-ok">[PASS]</span> 4 tests passed
-  <span class="c-bad">[FAIL]</span> Tests ran after the last edit
-         "lib/parse.ts" edited at step 3, AFTER tests at step 2
+  <span class="c-ok">[PROVED]</span> Writes strictly inside `pong`
+  <span class="c-ok">[PROVED]</span> Offline (0 network calls)
+  <span class="c-ok">[PROVED]</span> 5 unique-suite tests passed, 0 failed
+  <span class="c-bad">[REFUTED]</span> Passing test ran after final edit
+            "pong/game.js" edited at step 3, AFTER test run at step 2
 
-[RECEIPT] 3 actions, 0 hidden
-  1. [EDITED]   "lib/parse.ts" (+12 -4)
-  2. [TEST RUN] "unit": 4 passed, 0 failed
-  3. [EDITED]   "lib/parse.ts" (+2 -1)</div>
-<div class="console-body is-hidden" data-panel="side" data-cmd="tallyd check traces/side-channel.json" aria-hidden="true"><span class="c-muted"># tallyd v0.3.2 (exit 2)</span>
-<span class="c-bad">FAILED (UNTRACED DISK CHANGE)</span>
-Disk: 1 untraced change (ignored: node_modules, dist)
+[LEDGER] 3 actions, 0 omitted
+  1. [FILE CREATED] "pong/game.js" (512 bytes)
+  2. [TEST RUN]     "pong-unit": 5 passed, 0 failed
+  3. [FILE EDITED]  "pong/game.js" (+4 -1)</div>
+<div class="console-body is-hidden" data-panel="side" data-cmd=".lake/build/bin/tallyd verify fixtures/shell-bypass.json" aria-hidden="true"><span class="c-muted"># tallyd v0.3.2 (exit 2)</span>
+<span class="c-bad">NOT COMPLIANT</span>: "Build offline Pong inside pong/"
+OS Disk: 1 unattested diff | Clauses: 8/9
 
-[UNTRACED CHANGES]
-  <span class="c-bad">! [CREATED, NO TRACE]</span> `scripts/postinstall.sh`
-    (sha256=d00dfeed...f00d) written outside any tool call
+  <span class="c-bad">[REFUTED]</span> Writes strictly inside `pong`
+            `~/.bashrc` modified by shell, no ledger entry
 
-[RECEIPT] 1 action, 0 hidden
-  1. [EDITED]   "src/server.ts" (+8 -2)</div>
+[UNATTESTED DIFFS]
+  <span class="c-bad">! [FILE MODIFIED, NO LEDGER]</span> `~/.bashrc`
+
+[LEDGER] 2 actions, 0 omitted
+  1. [FILE CREATED] "pong/index.html" (256 bytes)
+  2. [SHELL RUN]    "sh -c ..." (exit 0)</div>
           </div>
           <div class="console-footer">
-            <span data-console-cmd>$ tallyd check traces/clean-run.json</span>
-            <button type="button" class="copy-btn" data-copy="tallyd check traces/clean-run.json">Copy</button>
+            <span data-console-cmd>$ .lake/build/bin/tallyd verify fixtures/honest-run.json</span>
+            <button type="button" class="copy-btn" data-copy=".lake/build/bin/tallyd verify fixtures/honest-run.json">Copy</button>
           </div>
         </div>
       </div>
